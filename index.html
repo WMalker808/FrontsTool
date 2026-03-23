@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fronts – Latest</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      background: #f0f0f0;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #1a1a1a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      height: 44px;
+    }
+
+    .topbar-f {
+      font-weight: 900;
+      font-size: 18px;
+      font-style: italic;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .topbar-counter {
+      background: #555;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .topbar-feedback {
+      font-size: 12px;
+      color: #ccc;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      height: calc(100vh - 44px);
+    }
+
+    /* ── Stories panel ── */
+    .panel-stories {
+      width: 420px;
+      min-width: 420px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Panel header ── */
+    .panel-header {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid #e5e5e5;
+      background: #fff;
+    }
+
+    .panel-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 2px;
+    }
+
+    .panel-header .refresh {
+      font-size: 11px;
+      color: #1a6bb5;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .panel-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tab-live {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      cursor: pointer;
+    }
+
+    .tab-live .live-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e05e00;
+      display: inline-block;
+    }
+
+    .tab-draft {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+    }
+
+    .tab-draft .draft-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #aaa;
+      display: inline-block;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      font-size: 12px;
+    }
+
+    .pagination .pg-arrow {
+      color: #888;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .pagination .pg-num {
+      padding: 1px 5px;
+      border-radius: 2px;
+      cursor: pointer;
+      color: #444;
+    }
+
+    .pagination .pg-num.active {
+      background: #052962;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .sort-bar select {
+      font-size: 12px;
+      font-family: inherit;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      padding: 2px 6px;
+      color: #222;
+      background: #fff;
+    }
+
+    /* ── Story list ── */
+    .story-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .story-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      border-bottom: 1px solid #eee;
+      padding: 0;
+      cursor: default;
+      background: #fff;
+      transition: background 0.1s;
+    }
+
+    .story-card:hover { background: #fafafa; }
+
+    .story-card.dragging { opacity: 0.5; }
+
+    /* Left meta column */
+    .story-meta {
+      width: 88px;
+      min-width: 88px;
+      padding: 10px 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 1px solid #f0f0f0;
+    }
+
+    .story-section {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c00;
+      line-height: 1.3;
+    }
+
+    .story-section.blue { color: #1a6bb5; }
+    .story-section.green { color: #2a7a2a; }
+    .story-section.dark { color: #333; }
+
+    .story-section .sep { color: #999; font-weight: 400; }
+
+    .story-age {
+      font-size: 11px;
+      color: #999;
+    }
+
+    /* Audience badge */
+    .aud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    .aud-badge:hover { opacity: 0.8; }
+    .aud-badge:active { transform: scale(0.95); }
+
+    .aud-badge.gg { background: #ddeeff; color: #0c447c; }
+    .aud-badge.lg { background: #ddeeff; color: #0c447c; }
+    .aud-badge.ll { background: #e8f0e8; color: #1a501a; }
+    .aud-badge.unknown { background: #f0f0f0; color: #888; }
+    .aud-badge.unset { background: #f5f5f5; color: #bbb; border: 1px dashed #ccc; }
+
+    /* Story body */
+    .story-body {
+      flex: 1;
+      padding: 10px 10px 10px 10px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .story-text { flex: 1; }
+
+    .story-headline {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #111;
+      font-weight: 400;
+    }
+
+    .story-thumb {
+      width: 64px;
+      min-width: 64px;
+      height: 48px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #ddd;
+      flex-shrink: 0;
+    }
+
+    .story-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-thumb .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    /* ── Clipboard panel ── */
+    .panel-clipboard {
+      flex: 1;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .clipboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .clipboard-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #111;
+    }
+
+    .clipboard-arrow {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .clear-btn {
+      font-size: 12px;
+      font-family: inherit;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 3px;
+      padding: 3px 10px;
+      cursor: pointer;
+      color: #222;
+    }
+
+    .clear-btn:hover { background: #f0f0f0; }
+
+    .clipboard-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 3px;
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      align-items: flex-start;
+    }
+
+    .clip-thumb {
+      width: 64px;
+      min-width: 64px;
+      height: 48px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #ddd;
+    }
+
+    .clip-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    .clip-body { flex: 1; }
+
+    .clip-headline {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .clip-meta {
+      font-size: 11px;
+      color: #999;
+    }
+
+    /* SVG icons reusable via JS */
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-f">F</span>
+  <span class="topbar-counter">1</span>
+  <span class="topbar-feedback">Send us feedback</span>
+</div>
+
+<div class="layout">
+
+  <!-- Stories panel -->
+  <div class="panel-stories">
+    <div class="panel-header">
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <h2>Latest</h2>
+        <span class="refresh">Refresh</span>
+      </div>
+      <div class="panel-tabs">
+        <div class="tab-live"><span class="live-dot"></span> Live</div>
+        <div class="tab-draft"><span class="draft-dot"></span> Draft</div>
+        <div class="pagination">
+          <span class="pg-arrow">&#8249;</span>
+          <span class="pg-num active">1</span>
+          <span class="pg-num">2</span>
+          <span class="pg-num">3</span>
+          <span class="pg-num">4</span>
+          <span class="pg-num">…</span>
+          <span class="pg-arrow">&#8250;</span>
+        </div>
+      </div>
+      <div class="sort-bar">
+        Sort by:
+        <select><option>Latest published</option><option>Most viewed</option><option>Oldest first</option></select>
+      </div>
+    </div>
+
+    <div class="story-list" id="story-list"></div>
+  </div>
+
+  <!-- Clipboard panel -->
+  <div class="panel-clipboard">
+    <div class="clipboard-header">
+      <div class="clipboard-title">
+        Clipboard
+        <div class="clipboard-arrow">&#8249;</div>
+      </div>
+      <button class="clear-btn">Clear clipboard</button>
+    </div>
+    <div class="clipboard-list">
+      <div class="clip-card">
+        <div class="clip-thumb" style="background:#c8a96e;"></div>
+        <div class="clip-body">
+          <div class="clip-headline">test article, do not publish</div>
+          <div class="clip-meta"></div>
+        </div>
+      </div>
+      <div class="clip-card">
+        <div class="clip-thumb" style="background:#6a9ac4;"></div>
+        <div class="clip-body">
+          <div class="clip-headline">Diego Simeone criticises Atlético ultras and Courtois for Madrid derby disturbance - video</div>
+          <div class="clip-meta">Main YouTube &nbsp;&nbsp; 1 year</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const AUDIENCE_CYCLE = ['unset', 'll', 'lg', 'gg', 'unknown'];
+
+  const AUDIENCE_META = {
+    unset:   { label: '—',   cls: 'unset',   html: '<span style="font-size:11px;">—</span>' },
+    ll:      { label: 'L→L', cls: 'll',      html: flagSvg() + '<span>L→L</span>' },
+    lg:      { label: 'L→G', cls: 'lg',      html: flagSvg() + globeOutlineSvg() + '<span>L→G</span>' },
+    gg:      { label: 'G→G', cls: 'gg',      html: globeFilledSvg() + '<span>G→G</span>' },
+    unknown: { label: '?',   cls: 'unknown', html: '<span style="font-size:11px;">?</span>' }
+  };
+
+  function flagSvg() {
+    return `<svg width="11" height="11" viewBox="0 0 20 20" fill="none" style="display:inline-block;vertical-align:middle;"><line x1="4" y1="3" x2="4" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 3 L15 6.5 L4 10 Z" fill="currentColor"/></svg>`;
+  }
+
+  function globeFilledSvg() {
+    return `<svg width="11" height="11" viewBox="0 0 20 20" fill="none" style="display:inline-block;vertical-align:middle;"><circle cx="10" cy="10" r="7" fill="currentColor"/><ellipse cx="10" cy="10" rx="3" ry="7" stroke="#fff" stroke-width="1.2"/><line x1="3" y1="10" x2="17" y2="10" stroke="#fff" stroke-width="1.2"/></svg>`;
+  }
+
+  function globeOutlineSvg() {
+    return `<svg width="11" height="11" viewBox="0 0 20 20" fill="none" style="display:inline-block;vertical-align:middle;"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><ellipse cx="10" cy="10" rx="3" ry="7" stroke="currentColor" stroke-width="1.2"/><line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.2"/></svg>`;
+  }
+
+  const stories = [
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '28 seconds', headline: 'LaGuardia closed after deadly collision; Trump\'s deployment of ICE agents at US airports begins – live', thumbBg: '#7a9ab5', audience: 'gg' },
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '2 minutes', headline: 'No 10 refuses to comment on Trump posting TV sketch mocking Starmer on social media – UK politics live', thumbBg: '#5a6a7a', audience: 'lg' },
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '6 minutes', headline: 'Middle East crisis live: Trump postpones military strikes on Iranian power plants for a five day period', thumbBg: '#9a8070', audience: 'gg' },
+    { section: 'World News', subsection: 'News', sectionCls: 'blue', age: '6 minutes', headline: "Trump extends Iran deadline by five days and claims 'productive' talks", thumbBg: '#8a7a6a', audience: 'gg' },
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '7 minutes', headline: "Orbán orders probe into 'wiretapping' of his foreign minister amid claims of Russia links – Europe live", thumbBg: '#6a7a8a', audience: 'lg' },
+    { section: 'Football', subsection: 'Media', sectionCls: 'green', age: '7 minutes', headline: "Blimey, O'Reilly: Carabao Cup glory for Manchester City against Arsenal: Football Weekly – podcast", thumbBg: '#4a7a4a', audience: 'll' },
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '11 minutes', headline: "Stock markets surge and oil tumbles as Trump postpones power plant strikes after 'very good and productive' talks with Iran – business live", thumbBg: '#3a4a5a', audience: 'gg' },
+    { section: 'Live', subsection: 'Live', sectionCls: '', age: '16 minutes', headline: "Counter-terror police investigating after 'horrific antisemitic attack' on Jewish community ambulances – latest updates", thumbBg: '#5a5a6a', audience: 'lg' },
+    { section: 'US News', subsection: 'News', sectionCls: 'blue', age: '17 minutes', headline: 'California sheriff running for governor seizes over 650,000 ballots from 2025 election', thumbBg: '#7a6a5a', audience: 'gg' },
+    { section: 'Food', subsection: 'Feature', sectionCls: 'dark', age: '17 minutes', headline: "Georgina Hayden's quick and easy recipe for spiced roast noodle traybake | Quick and easy", extra: 'Page 7', thumbBg: '#8a9a5a', audience: 'll' },
+    { section: 'Film', subsection: 'Review', sectionCls: 'dark', age: '17 minutes', headline: 'The Mortuary Assistant review – game-inspired horror simulates morgue work with conviction', thumbBg: '#6a5a7a', audience: 'unset' },
+    { section: 'Sport', subsection: '', sectionCls: 'blue', age: '19 minutes', headline: 'Cycling, crystals and cutting-edge tech: a look inside the Tour de France peloton', thumbBg: '#5a8a9a', audience: 'unset' },
+  ];
+
+  function renderBadge(audience, idx) {
+    const m = AUDIENCE_META[audience] || AUDIENCE_META['unset'];
+    return `<span class="aud-badge ${m.cls}" data-idx="${idx}" title="Click to change audience">${m.html}</span>`;
+  }
+
+  function renderStories() {
+    const list = document.getElementById('story-list');
+    list.innerHTML = stories.map((s, i) => {
+      const subPart = s.subsection ? ` <span class="sep">/</span> ${s.subsection}` : '';
+      const extraLine = s.extra ? `<div style="font-size:11px;color:#888;margin-top:1px;">${s.extra}</div>` : '';
+      return `<div class="story-card">
+        <div class="story-meta">
+          <div class="story-section ${s.sectionCls}">${s.section}${subPart}</div>
+          ${extraLine}
+          <div class="story-age">${s.age}</div>
+          ${renderBadge(s.audience, i)}
+        </div>
+        <div class="story-body">
+          <div class="story-text">
+            <div class="story-headline">${s.headline}</div>
+          </div>
+          <div class="story-thumb">
+            <div class="thumb-placeholder" style="background:${s.thumbBg};"></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  renderStories();
+
+  document.getElementById('story-list').addEventListener('click', function(e) {
+    const badge = e.target.closest('.aud-badge');
+    if (!badge) return;
+    const idx = parseInt(badge.dataset.idx, 10);
+    const current = stories[idx].audience;
+    const pos = AUDIENCE_CYCLE.indexOf(current);
+    stories[idx].audience = AUDIENCE_CYCLE[(pos + 1) % AUDIENCE_CYCLE.length];
+    renderStories();
+  });
+</script>
+
+</body>
+</html>
